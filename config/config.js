@@ -26,7 +26,7 @@ const COMMANDS = {
 const DEFAULTS = {
     engine: 'openai',
     model: 'gpt-5-mini',
-    systemPrompt: 'You are a helpful assistant integrated into WhatsApp. Answer questions concisely and accurately.'
+    systemPrompt: 'Reply in a concise, direct way. Default to 2-4 sentences. Give the answer first. Do not add background, caveats, or extra explanations unless asked.'
 };
 
 // AI Models configuration - configurable models for each engine

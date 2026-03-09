@@ -87,10 +87,11 @@ async function sendMessage(message, messageHistory, model = config.AI_MODELS.ope
                 const requestParams = {
                     model: model,
                     input: contextualInput,
+                    instructions: config.DEFAULTS.systemPrompt,
                     tools: [
                         { type: 'web_search' }
                     ],
-                    max_output_tokens: 5000
+                    max_output_tokens: 1500
                 };
 
                 logger.debug('Calling Responses API...');
