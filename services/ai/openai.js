@@ -90,7 +90,7 @@ async function sendMessage(message, messageHistory, model = config.AI_MODELS.ope
                     tools: [
                         { type: 'web_search' }
                     ],
-                    max_output_tokens: 2000
+                    max_output_tokens: 5000
                 };
 
                 logger.debug('Calling Responses API...');
@@ -142,10 +142,10 @@ async function sendMessage(message, messageHistory, model = config.AI_MODELS.ope
             // o1 models: Different limits
             if (isGPT5) {
                 // Optimized for faster responses while maintaining quality
-                requestParams.max_completion_tokens = 2000;
+                requestParams.max_completion_tokens = 5000;
             } else {
                 // o1 models - use conservative limits
-                requestParams.max_completion_tokens = 2000;
+                requestParams.max_completion_tokens = 5000;
             }
             // GPT-5 and o1 only support temperature: 1 (default)
             // Don't set temperature, top_p, frequency_penalty, presence_penalty

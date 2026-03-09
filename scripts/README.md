@@ -2,6 +2,50 @@
 
 这个目录包含项目的实用工具脚本。
 
+## update-user-ai-preferences.sh
+
+批量或按用户修改 `user_preferences` 表中的 AI 引擎和模型。
+
+### 功能
+
+- 默认将所有用户切换为 `openai + gpt-5-mini`
+- 支持通过 `--user` 仅修改单个用户
+- 支持通过 `--engine` 和 `--model` 指定目标引擎与模型
+- 会校验 `config/models.json` 中该引擎和模型是否存在且已启用
+- 修改后会输出更新结果
+
+### 使用方法
+
+1. 确保本地环境可用：
+   ```bash
+   node -v
+   sqlite3 --version
+   ```
+
+2. 运行脚本：
+   ```bash
+   ./scripts/update-user-ai-preferences.sh
+   ```
+
+3. 按需指定参数：
+   ```bash
+   ./scripts/update-user-ai-preferences.sh --user 108087717429375@lid
+   ./scripts/update-user-ai-preferences.sh --engine openai --model gpt-5-chat-latest
+   ./scripts/update-user-ai-preferences.sh --user 108087717429375@lid --engine anthropic --model claude-sonnet-4-20250514
+   ```
+
+### 帮助信息
+
+```bash
+./scripts/update-user-ai-preferences.sh --help
+```
+
+### 注意事项
+
+- 脚本直接修改数据库文件 `database/whatsapp_bot.sqlite`
+- `--user` 指定的用户必须已存在于 `user_preferences` 表
+- 目标模型必须属于目标引擎，并且在 `config/models.json` 中未被禁用
+
 ## fetch-models.js
 
 自动获取所有已配置AI提供商的可用模型列表，并生成 `config/models.example.json` 配置文件。

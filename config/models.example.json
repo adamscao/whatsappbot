@@ -16,6 +16,12 @@
         "enabled": false
       },
       {
+        "id": "gpt-audio-mini-2025-12-15",
+        "name": "Gpt Audio Mini 2025 12 15",
+        "description": "Compact and cost-effective model",
+        "enabled": false
+      },
+      {
         "id": "gpt-realtime-2025-08-28",
         "name": "Gpt Realtime 2025 08 28",
         "description": "openai chat model",
@@ -24,6 +30,12 @@
       {
         "id": "gpt-realtime-mini-2025-10-06",
         "name": "Gpt Realtime Mini 2025 10 06",
+        "description": "Compact and cost-effective model",
+        "enabled": false
+      },
+      {
+        "id": "gpt-realtime-mini-2025-12-15",
+        "name": "Gpt Realtime Mini 2025 12 15",
         "description": "Compact and cost-effective model",
         "enabled": false
       },
@@ -124,15 +136,87 @@
         "enabled": false
       },
       {
+        "id": "gpt-5.1-codex-max",
+        "name": "Gpt 5.1 Codex Max",
+        "description": "openai chat model",
+        "enabled": false
+      },
+      {
         "id": "gpt-5.1-codex-mini",
         "name": "Gpt 5.1 Codex Mini",
         "description": "Compact and cost-effective model",
         "enabled": false
       },
       {
-        "id": "chatgpt-4o-latest",
-        "name": "Chatgpt 4o Latest",
+        "id": "gpt-5.2",
+        "name": "Gpt 5.2",
         "description": "openai chat model",
+        "enabled": false
+      },
+      {
+        "id": "gpt-5.2-2025-12-11",
+        "name": "Gpt 5.2 2025 12 11",
+        "description": "openai chat model",
+        "enabled": false
+      },
+      {
+        "id": "gpt-5.2-chat-latest",
+        "name": "Gpt 5.2 Chat Latest",
+        "description": "openai chat model",
+        "enabled": false
+      },
+      {
+        "id": "gpt-5.2-codex",
+        "name": "Gpt 5.2 Codex",
+        "description": "openai chat model",
+        "enabled": false
+      },
+      {
+        "id": "gpt-5.2-pro",
+        "name": "Gpt 5.2 Pro",
+        "description": "Professional-grade model",
+        "enabled": false
+      },
+      {
+        "id": "gpt-5.2-pro-2025-12-11",
+        "name": "Gpt 5.2 Pro 2025 12 11",
+        "description": "Professional-grade model",
+        "enabled": false
+      },
+      {
+        "id": "gpt-5.3-chat-latest",
+        "name": "Gpt 5.3 Chat Latest",
+        "description": "openai chat model",
+        "enabled": false
+      },
+      {
+        "id": "gpt-5.3-codex",
+        "name": "Gpt 5.3 Codex",
+        "description": "openai chat model",
+        "enabled": false
+      },
+      {
+        "id": "gpt-5.4",
+        "name": "Gpt 5.4",
+        "description": "openai chat model",
+        "enabled": false
+      },
+      {
+        "id": "gpt-5.4-2026-03-05",
+        "name": "Gpt 5.4 2026 03 05",
+        "description": "openai chat model",
+        "enabled": false
+      },
+      {
+        "id": "gpt-5.4-pro",
+        "name": "Gpt 5.4 Pro",
+        "description": "Professional-grade model",
+        "enabled": false
+      },
+      {
+        "id": "gpt-5.4-pro-2026-03-05",
+        "name": "Gpt 5.4 Pro 2026 03 05",
+        "description": "Professional-grade model",
         "enabled": false
       },
       {
@@ -244,12 +328,6 @@
         "enabled": false
       },
       {
-        "id": "gpt-4o-audio-preview-2024-10-01",
-        "name": "Gpt 4o Audio Preview 2024 10 01",
-        "description": "Experimental model",
-        "enabled": false
-      },
-      {
         "id": "gpt-4o-audio-preview-2024-12-17",
         "name": "Gpt 4o Audio Preview 2024 12 17",
         "description": "Experimental model",
@@ -316,20 +394,38 @@
         "enabled": false
       },
       {
+        "id": "gpt-4o-mini-transcribe-2025-03-20",
+        "name": "Gpt 4o Mini Transcribe 2025 03 20",
+        "description": "Compact and cost-effective model",
+        "enabled": false
+      },
+      {
+        "id": "gpt-4o-mini-transcribe-2025-12-15",
+        "name": "Gpt 4o Mini Transcribe 2025 12 15",
+        "description": "Compact and cost-effective model",
+        "enabled": false
+      },
+      {
         "id": "gpt-4o-mini-tts",
         "name": "Gpt 4o Mini Tts",
         "description": "Compact and cost-effective model",
         "enabled": false
       },
       {
-        "id": "gpt-4o-realtime-preview",
-        "name": "Gpt 4o Realtime Preview",
-        "description": "Experimental model",
+        "id": "gpt-4o-mini-tts-2025-03-20",
+        "name": "Gpt 4o Mini Tts 2025 03 20",
+        "description": "Compact and cost-effective model",
         "enabled": false
       },
       {
-        "id": "gpt-4o-realtime-preview-2024-10-01",
-        "name": "Gpt 4o Realtime Preview 2024 10 01",
+        "id": "gpt-4o-mini-tts-2025-12-15",
+        "name": "Gpt 4o Mini Tts 2025 12 15",
+        "description": "Compact and cost-effective model",
+        "enabled": false
+      },
+      {
+        "id": "gpt-4o-realtime-preview",
+        "name": "Gpt 4o Realtime Preview",
         "description": "Experimental model",
         "enabled": false
       },
@@ -448,6 +544,12 @@
         "enabled": false
       },
       {
+        "id": "gpt-audio-1.5",
+        "name": "Gpt Audio 1.5",
+        "description": "openai chat model",
+        "enabled": false
+      },
+      {
         "id": "gpt-image-1",
         "name": "Gpt Image 1",
         "description": "openai chat model",
@@ -457,6 +559,18 @@
         "id": "gpt-image-1-mini",
         "name": "Gpt Image 1 Mini",
         "description": "Compact and cost-effective model",
+        "enabled": false
+      },
+      {
+        "id": "gpt-image-1.5",
+        "name": "Gpt Image 1.5",
+        "description": "openai chat model",
+        "enabled": false
+      },
+      {
+        "id": "gpt-realtime-1.5",
+        "name": "Gpt Realtime 1.5",
+        "description": "openai chat model",
         "enabled": false
       },
       {
@@ -475,6 +589,12 @@
         "id": "o1-pro-2025-03-19",
         "name": "O1 Pro 2025 03 19",
         "description": "Professional-grade model",
+        "enabled": false
+      },
+      {
+        "id": "chatgpt-image-latest",
+        "name": "Chatgpt Image Latest",
+        "description": "openai chat model",
         "enabled": false
       },
       {
