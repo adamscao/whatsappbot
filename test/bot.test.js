@@ -179,6 +179,13 @@ test('the AI is told which reminders exist', async () => {
     assert.match(chat.mock.calls[0].arguments[0].system, /交房租/);
 });
 
+test('weekly restart is on Monday 04:30 in Beijing', () => {
+    const job = require('node-schedule').scheduleJob(config.WEEKLY_RESTART.rule, () => {});
+    const next = new Date(job.nextInvocation().getTime());
+    job.cancel();
+    assert.equal(next.toLocaleString('en-GB', { timeZone: 'Asia/Shanghai', weekday: 'long', hour: '2-digit', minute: '2-digit' }), 'Monday 04:30');
+});
+
 test('formats for WhatsApp', () => {
     assert.equal(
         toWhatsApp('## Title\n**bold** see [site](https://a.com/x?utm_source=openai)\n```\n**raw**\n```'),

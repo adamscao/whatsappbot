@@ -100,6 +100,9 @@ function handleReady() {
     }
     scheduler.scheduleRecurringJob('maintenance', '30 4 * * *', runMaintenance);
     setTimeout(runMaintenance, 60 * 1000);
+    if (config.WEEKLY_RESTART.enabled) {
+        scheduler.scheduleRecurringJob('weekly_restart', config.WEEKLY_RESTART.rule, () => shutdown(0));
+    }
     startWatchdog();
 }
 

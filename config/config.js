@@ -18,6 +18,13 @@ const DATABASE = {
 // Browser used by whatsapp-web.js
 const CHROMIUM_PATH = process.env.CHROMIUM_PATH || '/usr/bin/chromium-browser';
 
+// Chromium's memory use grows over months, so production restarts weekly:
+// Monday 04:30 in TIME_ZONE. systemd starts the bot again.
+const WEEKLY_RESTART = {
+    enabled: process.env.NODE_ENV === 'production',
+    rule: { rule: '30 4 * * 1', tz: TIME_ZONE }
+};
+
 const COMMAND_PREFIXES = ['$', '!', '/'];
 
 const AI = {
@@ -95,6 +102,7 @@ module.exports = {
     TIME_ZONE,
     DATABASE,
     CHROMIUM_PATH,
+    WEEKLY_RESTART,
     COMMAND_PREFIXES,
     AI,
     MODEL_UPDATES,

@@ -6,7 +6,8 @@ sets reminders and reports cryptocurrency prices.
 
 ## How it works
 
-1. `app.js` connects to WhatsApp, restarts on connection loss and runs the daily maintenance.
+1. `app.js` connects to WhatsApp, restarts on connection loss and every
+   Monday at 04:30, and runs the daily maintenance.
 2. `controllers/message_router.js` picks the messages to react to: private chats, and
    groups where the bot is mentioned. Channels, broadcasts and stickers are ignored.
 3. `controllers/command_controller.js` handles shortcuts such as `$price` (`$help` lists them).
