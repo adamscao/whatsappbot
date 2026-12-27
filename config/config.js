@@ -21,8 +21,7 @@ const COMMANDS = {
     price: 'price',
     reminder: 'reminder',
     listReminders: 'listrem',
-    removeReminder: 'rmrem',
-    search: 'search'
+    removeReminder: 'rmrem'
 };
 
 // Default settings
@@ -38,9 +37,9 @@ const AI_MODELS = {
         // Default model for main conversations
         defaultModel: 'gpt-5.4-mini',
         // Lightweight model for auxiliary tasks (translation, reminder processing)
-        lightModel: 'gpt-5-nano',
+        lightModel: 'gpt-5.4-mini',
         // Fallback models when primary model fails
-        fallbackModels: ['gpt-5.4-mini', 'gpt-5-mini', 'gpt-5-nano']
+        fallbackModels: ['gpt-5.4-mini', 'gpt-5-mini']
     },
     anthropic: {
         defaultModel: 'claude-sonnet-4-20250514',
@@ -136,7 +135,7 @@ const SEARCH = {
 // Reminder configuration
 const REMINDERS = {
     checkIntervalMinutes: 1,
-    timeZone: 'UTC', // Default timezone
+    timeZone: 'Asia/Shanghai',
     defaultReminderPrefix: '⏰ Reminder: '
 };
 

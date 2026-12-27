@@ -25,6 +25,18 @@ async function routeMessage(client, message) {
             return;
         }
 
+        // Channels (newsletters) and broadcast lists are not conversations
+        if (/@(newsletter|broadcast)$/.test(message.from)) {
+            logger.debug('Skipping channel or broadcast message');
+            return;
+        }
+
+        // Media and system notices arrive without text
+        if (!message.body || !message.body.trim()) {
+            logger.debug(`Skipping message without text, type: ${message.type}`);
+            return;
+        }
+
         logger.debug(`Received message from ${message.from}: ${message.body}`);
         
         // Determine if it's a group chat

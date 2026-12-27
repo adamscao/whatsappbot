@@ -24,24 +24,22 @@ async function handleMessage(client, msg) {
         
         logger.debug(`Processing AI response for message: "${msg.body}"`);
         
-        // Save the user's message to the database
+        // Read the context before saving, so it does not contain the current message
+        const messageHistory = await getMessageHistory(chatId, userId);
         await saveMessageToDatabase(msg, chatId, msg.body, 'user');
         
         // Process the AI response
-        await processAIResponse(client, msg, userId, chatId, isGroup);
+        await processAIResponse(client, msg, userId, chatId, messageHistory);
     } catch (error) {
         logger.error(`Error processing message: ${error.message}`, { error });
     }
 }
 
 // Process AI response
-async function processAIResponse(client, msg, userId, chatId, isGroup) {
+async function processAIResponse(client, msg, userId, chatId, messageHistory) {
     try {
         // Send typing indicator
         await client.sendPresenceAvailable();
-
-        // Get message history for context
-        const messageHistory = await getMessageHistory(chatId, userId);
 
         // Use the already processed message text (bot mentions already removed in app.js)
         const messageText = msg.body;
@@ -105,7 +103,8 @@ async function getMessageHistory(chatId, userId) {
         // Get messages from database
         const dbMessages = await messageModel.getChatHistory(
             chatId, 
-            config.MESSAGE_STORAGE.maxContextMessages
+            config.MESSAGE_STORAGE.maxContextMessages,
+            config.MESSAGE_STORAGE.contextExpirationHours
         );
         
         // Format for AI consumption

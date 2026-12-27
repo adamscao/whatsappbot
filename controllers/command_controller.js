@@ -52,7 +52,6 @@ ${config.COMMANDS.prefix}${config.COMMANDS.price} [代币符号] - 获取加密�
 ${config.COMMANDS.prefix}${config.COMMANDS.reminder} <内容> - 设置提醒
 ${config.COMMANDS.prefix}${config.COMMANDS.listReminders} - 列出你的所有提醒
 ${config.COMMANDS.prefix}${config.COMMANDS.removeReminder} <ID> - 删除指定提醒
-${config.COMMANDS.prefix}${config.COMMANDS.search} <查询内容> - 执行网页搜索
 
 示例：输入 "${config.COMMANDS.prefix}${config.COMMANDS.use} anthropic" 切换到 Claude AI`;
 
@@ -229,51 +228,6 @@ async function handlePriceCommand(client, msg, args) {
     }
 }
 
-// Handle search command
-async function handleSearchCommand(client, msg, args) {
-    try {
-        if (!args || args.length === 0) {
-            await client.sendMessage(msg.from, `请指定搜索查询。例如：${config.COMMANDS.prefix}${config.COMMANDS.search} 最新新闻`);
-            return;
-        }
-        
-        const query = args.join(' ');
-        await client.sendMessage(msg.from, `正在搜索："${query}"...`);
-        
-        // Check if user wants Chinese search
-        const useChineseSearch = query.toLowerCase().includes('chinese') || 
-                                query.includes('中文') || 
-                                query.includes('中国');
-        
-        // Process search query
-        const processedQuery = await aiService.processSearchQuery(query, useChineseSearch);
-        
-        // Perform search
-        const searchResults = await searchService.search(processedQuery, useChineseSearch);
-        
-        if (!searchResults || searchResults.length === 0) {
-            await client.sendMessage(msg.from, "未找到搜索结果，请尝试其他查询。");
-            return;
-        }
-        
-        // Format search results
-        let responseText = `*搜索结果：${query}*\n\n`;
-        
-        for (let i = 0; i < Math.min(searchResults.length, config.SEARCH.maxResults); i++) {
-            const result = searchResults[i];
-            responseText += `*${i+1}. ${result.title}*\n`;
-            responseText += `${result.snippet}\n`;
-            responseText += `${result.link}\n\n`;
-        }
-        
-        await client.sendMessage(msg.from, responseText);
-        logger.debug(`Sent search results to ${msg.from} for query: ${query}`);
-    } catch (error) {
-        logger.error(`Error handling search command: ${error.message}`, { error });
-        await client.sendMessage(msg.from, "抱歉，暂时无法进行搜索。");
-    }
-}
-
 // Handle all incoming commands
 async function handleCommand(client, msg) {
     try {
@@ -322,10 +276,6 @@ async function handleCommand(client, msg) {
                 
             case config.COMMANDS.removeReminder:
                 await reminderController.handleRemoveReminderCommand(client, msg, userId, args[0]);
-                break;
-                
-            case config.COMMANDS.search:
-                await handleSearchCommand(client, msg, args);
                 break;
                 
             default:

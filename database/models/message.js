@@ -30,7 +30,7 @@ async function saveMessage({ userId, chatId, content, role, timestamp }) {
 }
 
 // Get chat history for a specific chat
-async function getChatHistory(chatId, limit = 10) {
+async function getChatHistory(chatId, limit = 10, maxAgeHours = 24) {
     try {
         const database = db.getConnection();
         if (!database) {
@@ -38,8 +38,8 @@ async function getChatHistory(chatId, limit = 10) {
         }
         
         const history = await database.all(
-            'SELECT * FROM messages WHERE chat_id = ? ORDER BY timestamp DESC LIMIT ?',
-            [chatId, limit]
+            'SELECT * FROM messages WHERE chat_id = ? AND timestamp >= ? ORDER BY timestamp DESC, id DESC LIMIT ?',
+            [chatId, new Date(Date.now() - maxAgeHours * 3600 * 1000).toISOString(), limit]
         );
         
         // Reverse to get chronological order (oldest first)

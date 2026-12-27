@@ -83,6 +83,12 @@ npm run sim -- --group '@bot hello'      # send it in a simulated group
 npm run sim -- --verbose                 # also print debug logs
 ```
 
+### Deployment
+
+`scripts/deploy.sh` deploys the pushed `main` branch to production: it backs up
+the database, updates the code, restarts the service and waits until WhatsApp is
+connected. If that fails it rolls back to the previous version.
+
 ### Optional environment variables
 
 - `CHROMIUM_PATH`: browser for whatsapp-web.js (default `/usr/bin/chromium-browser`)

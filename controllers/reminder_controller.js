@@ -77,7 +77,7 @@ async function handleListRemindersCommand(client, msg, userId) {
         
         for (const reminder of reminders) {
             const reminderTime = new Date(reminder.trigger_time);
-            const timeString = reminderTime.toLocaleString();
+            const timeString = reminderTime.toLocaleString('zh-CN', { timeZone: config.REMINDERS.timeZone });
             const timeFromNow = getRelativeTimeString(reminderTime);
             
             responseText += `*编号： ${reminder.id}*\n`;
