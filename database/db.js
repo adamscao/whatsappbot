@@ -44,7 +44,7 @@ async function initialize() {
         
         return db;
     } catch (error) {
-        logger.error(`Database initialization failed: ${error.message}`, { error });
+        logger.error(`Database initialization failed: ${error.message}`, error);
         throw error;
     }
 }
@@ -74,7 +74,7 @@ async function runMigrations() {
         
         logger.info('Database migrations completed successfully');
     } catch (error) {
-        logger.error(`Migration failed: ${error.message}`, { error });
+        logger.error(`Migration failed: ${error.message}`, error);
         throw error;
     }
 }
@@ -98,7 +98,7 @@ async function closeDatabase() {
             logger.debug('Database connection closed');
         }
     } catch (error) {
-        logger.error(`Error closing database: ${error.message}`, { error });
+        logger.error(`Error closing database: ${error.message}`, error);
     }
 }
 

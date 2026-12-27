@@ -1,84 +1,64 @@
 // config/config.js
 // Configuration settings for the application
 
-// Database configuration
+const number = (name, fallback) => {
+    const value = Number(process.env[name]);
+    return process.env[name] && Number.isFinite(value) ? value : fallback;
+};
+
+// All user-facing times and daily limits use this time zone
+const TIME_ZONE = 'Asia/Shanghai';
+
 const DATABASE = {
     path: process.env.DATABASE_PATH || './database/whatsapp_bot.sqlite',
-    migrations: './database/migrations'
+    backupDir: process.env.BACKUP_DIR || './backups',
+    backupsToKeep: 14
 };
 
 // Browser used by whatsapp-web.js
 const CHROMIUM_PATH = process.env.CHROMIUM_PATH || '/usr/bin/chromium-browser';
 
-// Command prefixes
-const COMMANDS = {
-    prefix: '$',
-    help: 'help',
-    list: 'list',
-    use: 'use',
-    model: 'model',
-    clear: 'clear',
-    price: 'price',
-    reminder: 'reminder',
-    listReminders: 'listrem',
-    removeReminder: 'rmrem'
+const COMMAND_PREFIXES = ['$', '!', '/'];
+
+const AI = {
+    // A slot is "<provider>/<tier>". The model that serves it is chosen by
+    // services/ai/model_registry.js, which moves to newer versions by itself.
+    primary: 'openai/sol',
+    fallback: 'anthropic/sonnet',
+    // Starting points, used until the registry finds something newer
+    initialModels: {
+        'openai/sol': 'gpt-6.2-sol',
+        'anthropic/sonnet': 'claude-sonnet-5-5'
+    },
+    transcriptionModel: 'gpt-transcribe',
+    effort: 'low',
+    maxOutputTokens: 8000,
+    maxToolRounds: 8,
+    maxSearches: 4,
+    timeoutMs: 120000
 };
 
-// Default settings
-const DEFAULTS = {
-    engine: 'openai',
-    model: 'gpt-5.4-mini',
-    systemPrompt: 'Reply in a concise, direct way. Default to 2-4 sentences. Give the answer first. Do not add background, caveats, or extra explanations unless asked.'
+const MODEL_UPDATES = {
+    checkIntervalDays: 7,
+    // Give new releases time to settle before using them
+    minAgeDays: 14,
+    // Move without waiting when the current model is about to be shut down
+    urgentBeforeShutdownDays: 30
 };
 
-// AI Models configuration - configurable models for each engine
-const AI_MODELS = {
-    openai: {
-        // Default model for main conversations
-        defaultModel: 'gpt-5.4-mini',
-        // Lightweight model for auxiliary tasks (translation, reminder processing)
-        lightModel: 'gpt-5.4-mini',
-        // Fallback models when primary model fails
-        fallbackModels: ['gpt-5.4-mini', 'gpt-5-mini']
-    },
-    anthropic: {
-        defaultModel: 'claude-sonnet-4-20250514',
-        lightModel: 'claude-3-5-haiku-20241022',
-        fallbackModels: ['claude-sonnet-4-20250514', 'claude-3-5-haiku-20241022']
-    },
-    gemini: {
-        defaultModel: 'gemini-2.0-flash-exp',
-        lightModel: 'gemini-1.5-flash',
-        fallbackModels: ['gemini-2.0-flash-exp', 'gemini-1.5-flash', 'gemini-1.5-pro-latest']
-    },
-    deepseek: {
-        defaultModel: 'deepseek-chat',
-        lightModel: 'deepseek-chat',
-        fallbackModels: ['deepseek-chat', 'deepseek-reasoner']
-    }
+// AI replies per day; anyone may talk to the bot, so these cap the API bill
+const LIMITS = {
+    perUserPerDay: number('DAILY_LIMIT_PER_USER', 30),
+    totalPerDay: number('DAILY_LIMIT_TOTAL', 300)
 };
 
-// AI Search configuration - enable/disable web search for each engine
-const AI_SEARCH = {
-    openai: {
-        enabled: true,
-        toolType: 'web_search'
-    },
-    deepseek: {
-        // Temporarily disabled - needs verification of API support
-        enabled: false,
-        toolType: 'web_search'
-    },
-    anthropic: {
-        enabled: false
-    },
-    gemini: {
-        enabled: true,
-        toolType: 'googleSearch'
-    }
+const MEDIA = {
+    maxFileBytes: 15 * 1024 * 1024,
+    maxAudioBytes: 5 * 1024 * 1024,
+    // A picture or PDF stays available for follow-up questions this long
+    followUpMinutes: 15
 };
 
-// Cryptocurrency scheduler configuration
 const CRYPTO_SCHEDULER = {
     // Automatic pushes go to real groups, so they are off outside production
     // unless CRYPTO_PUSH_ENABLED=true
@@ -95,71 +75,33 @@ const CRYPTO_SCHEDULER = {
     apiEndpoint: 'https://api.binance.com/api/v3/ticker/24hr'
 };
 
-// Group whitelist configuration - groups where bot responds without @mention
-const GROUP_WHITELIST = {
-    enabled: false,  // Disabled - require @mention in all groups
-    // Groups where bot responds to all messages (no @mention required)
-    groups: [
-        // '120363392098042428@g.us' // Main group (commented out)
-    ]
+// IDs the bot may be mentioned by, besides the one it is logged in with
+const BOT_IDS = [
+    '8618980575100',    // Primary phone number
+    '5712893722756'     // Linked ID (lid)
+];
+
+const CONTEXT = {
+    maxMessages: 20,
+    maxAgeHours: 24
 };
 
-// Bot IDs configuration - multiple IDs the bot may have
-const BOT_IDS = {
-    // Bot can have multiple IDs in WhatsApp
-    ids: [
-        '8618980575100',    // Primary phone number
-        '5712893722756'     // Linked ID (lid)
-    ]
-};
-
-// Message storage configuration
-const MESSAGE_STORAGE = {
-    // Maximum number of messages to store for context
-    // Optimized to 10 for faster responses while maintaining conversation context
-    maxContextMessages: 10,
-    // Whether to include system messages in context
-    includeSystemMessages: true,
-    // Time in hours before context is automatically cleared
-    contextExpirationHours: 24
-};
-
-// Search configuration
-const SEARCH = {
-    maxResults: 10,  // Increased from 5 to 10 for GPT-5's larger context
-    provider: 'google', // 'google', 'bing', etc.
-    timeout: 15000, // timeout in milliseconds
-    userAgent: 'WhatsApp Bot Search Service'
-};
-
-// Reminder configuration
 const REMINDERS = {
     checkIntervalMinutes: 1,
-    timeZone: 'Asia/Shanghai',
-    defaultReminderPrefix: '⏰ Reminder: '
-};
-
-// Logging configuration
-const LOGGING = {
-    level: process.env.LOG_LEVEL || 'debug', // debug, info, warn, error
-    file: './logs/whatsapp-bot.log',
-    console: true,
-    maxFiles: 5,
-    maxSize: '10m'
+    prefix: '⏰ 提醒：'
 };
 
 module.exports = {
-    CHROMIUM_PATH,
+    TIME_ZONE,
     DATABASE,
-    COMMANDS,
-    DEFAULTS,
-    AI_MODELS,
-    AI_SEARCH,
+    CHROMIUM_PATH,
+    COMMAND_PREFIXES,
+    AI,
+    MODEL_UPDATES,
+    LIMITS,
+    MEDIA,
     CRYPTO_SCHEDULER,
-    GROUP_WHITELIST,
     BOT_IDS,
-    MESSAGE_STORAGE,
-    SEARCH,
-    REMINDERS,
-    LOGGING
+    CONTEXT,
+    REMINDERS
 };

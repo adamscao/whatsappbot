@@ -32,7 +32,7 @@ function scheduleJob(jobId, date, callback) {
                 await callback();
                 logger.debug(`Job ${jobId} executed successfully`);
             } catch (error) {
-                logger.error(`Error executing job ${jobId}: ${error.message}`, { error });
+                logger.error(`Error executing job ${jobId}: ${error.message}`, error);
             } finally {
                 // Clean up after job execution
                 scheduledJobs.delete(jobId);
@@ -48,7 +48,7 @@ function scheduleJob(jobId, date, callback) {
             return false;
         }
     } catch (error) {
-        logger.error(`Error scheduling job ${jobId}: ${error.message}`, { error });
+        logger.error(`Error scheduling job ${jobId}: ${error.message}`, error);
         return false;
     }
 }
@@ -71,7 +71,7 @@ function scheduleRecurringJob(jobId, rule, callback) {
                 await callback();
                 logger.debug(`Recurring job ${jobId} executed successfully`);
             } catch (error) {
-                logger.error(`Error executing recurring job ${jobId}: ${error.message}`, { error });
+                logger.error(`Error executing recurring job ${jobId}: ${error.message}`, error);
             }
         });
         
@@ -84,7 +84,7 @@ function scheduleRecurringJob(jobId, rule, callback) {
             return false;
         }
     } catch (error) {
-        logger.error(`Error scheduling recurring job ${jobId}: ${error.message}`, { error });
+        logger.error(`Error scheduling recurring job ${jobId}: ${error.message}`, error);
         return false;
     }
 }
@@ -107,7 +107,7 @@ function cancelJob(jobId) {
         
         return false;
     } catch (error) {
-        logger.error(`Error cancelling job ${jobId}: ${error.message}`, { error });
+        logger.error(`Error cancelling job ${jobId}: ${error.message}`, error);
         return false;
     }
 }
@@ -126,7 +126,7 @@ function cancelAllJobs() {
         logger.debug(`Cancelled all scheduled jobs (${count} jobs)`);
         return true;
     } catch (error) {
-        logger.error(`Error cancelling all jobs: ${error.message}`, { error });
+        logger.error(`Error cancelling all jobs: ${error.message}`, error);
         return false;
     }
 }
@@ -142,7 +142,7 @@ function scheduleReminder(reminderId, date, callback) {
         const jobId = `reminder_${reminderId}`;
         return scheduleJob(jobId, date, callback);
     } catch (error) {
-        logger.error(`Error scheduling reminder ${reminderId}: ${error.message}`, { error });
+        logger.error(`Error scheduling reminder ${reminderId}: ${error.message}`, error);
         return false;
     }
 }

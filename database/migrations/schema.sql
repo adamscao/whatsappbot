@@ -44,3 +44,20 @@ CREATE TABLE IF NOT EXISTS reminders (
 -- Create index for reminder retrieval
 CREATE INDEX IF NOT EXISTS idx_reminders_user_id ON reminders(user_id);
 CREATE INDEX IF NOT EXISTS idx_reminders_trigger_time ON reminders(trigger_time);
+
+-- AI replies per user and day; user_id '*' is the total
+CREATE TABLE IF NOT EXISTS daily_usage (
+    day TEXT NOT NULL,
+    user_id TEXT NOT NULL,
+    count INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (day, user_id)
+);
+
+-- Model currently serving each slot, see services/ai/model_registry.js
+CREATE TABLE IF NOT EXISTS model_state (
+    slot TEXT PRIMARY KEY,
+    current TEXT NOT NULL,
+    previous TEXT,
+    blocked TEXT NOT NULL DEFAULT '[]',
+    checked_at TEXT
+);

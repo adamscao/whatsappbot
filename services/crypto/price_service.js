@@ -68,7 +68,7 @@ async function initCoinMappings() {
 
         return true;
     } catch (error) {
-        logger.error(`Error initializing coin mappings: ${error.message}`, { error });
+        logger.error(`Error initializing coin mappings: ${error.message}`, error);
 
         // Set fallback mappings for common cryptocurrencies
         symbolToIdMap = {
@@ -119,7 +119,7 @@ async function getUsdCnyRate() {
         cachedUsdCnyRateFetchedAt = now;
         return rate;
     } catch (error) {
-        logger.error(`Error fetching USD/CNY forex rate: ${error.message}`, { error });
+        logger.error(`Error fetching USD/CNY forex rate: ${error.message}`, error);
         // Fall back to the last known good rate, or a static approximation
         return cachedUsdCnyRate || FALLBACK_USD_CNY_RATE;
     }
@@ -197,7 +197,7 @@ async function getCryptoPrices(symbol = 'all') {
         logger.debug(`Fetched prices for ${Object.keys(formattedData).length} cryptocurrencies`);
         return formattedData;
     } catch (error) {
-        logger.error(`Error fetching cryptocurrency prices: ${error.message}`, { error });
+        logger.error(`Error fetching cryptocurrency prices: ${error.message}`, error);
         return `Error fetching cryptocurrency prices: ${error.message}`;
     }
 }
@@ -237,7 +237,7 @@ function formatCryptoPrices(priceData) {
         
         return formattedText;
     } catch (error) {
-        logger.error(`Error formatting cryptocurrency prices: ${error.message}`, { error });
+        logger.error(`Error formatting cryptocurrency prices: ${error.message}`, error);
         return "Error formatting cryptocurrency prices.";
     }
 }
@@ -259,11 +259,11 @@ async function sendCryptoPrices(client, chatIds = []) {
                 await client.sendMessage(chatId, formattedPrices);
                 logger.debug(`Sent cryptocurrency prices to ${chatId}`);
             } catch (error) {
-                logger.error(`Error sending prices to chat ${chatId}: ${error.message}`, { error });
+                logger.error(`Error sending prices to chat ${chatId}: ${error.message}`, error);
             }
         }
     } catch (error) {
-        logger.error(`Error in sendCryptoPrices: ${error.message}`, { error });
+        logger.error(`Error in sendCryptoPrices: ${error.message}`, error);
     }
 }
 
@@ -299,7 +299,7 @@ function scheduleCryptoPriceUpdates(client, scheduler, chatIds = []) {
         logger.info(`Scheduled cryptocurrency price updates every ${interval} hours`);
         return true;
     } catch (error) {
-        logger.error(`Error scheduling cryptocurrency updates: ${error.message}`, { error });
+        logger.error(`Error scheduling cryptocurrency updates: ${error.message}`, error);
         return false;
     }
 }

@@ -56,10 +56,11 @@ function warn(message) {
     logger.warn(message);
 }
 
-// Log error message
-function error(message, errObj = null) {
-    if (errObj) {
-        logger.error(`${message}`, { error: errObj });
+// Log error message. Only selected fields of the error are kept: API errors
+// carry whole requests and responses.
+function error(message, err = null) {
+    if (err) {
+        logger.error({ message, stack: err.stack, status: err.status, code: err.code });
     } else {
         logger.error(message);
     }

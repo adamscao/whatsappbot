@@ -1,107 +1,75 @@
-# WhatsApp AI Chatbot
+# WhatsApp AI Bot
 
-A WhatsApp chatbot built with whatsapp-web.js that supports multiple AI engines, cryptocurrency price tracking, and reminder functionality.
+A WhatsApp bot built with whatsapp-web.js. People talk to it in plain language,
+by text or voice; it answers with AI, searches the web, reads pictures and PDFs,
+sets reminders and reports cryptocurrency prices.
 
-## Features
+## How it works
 
-- Multiple AI engine support (OpenAI, Anthropic, Gemini, DeepSeek)
-- User-specific AI engine and model preferences
-- Cryptocurrency price tracking and automatic updates
-- Natural language reminder system
-- Message history for context-aware conversations
-- External search capabilities for up-to-date information
+1. `app.js` connects to WhatsApp, restarts on connection loss and runs the daily maintenance.
+2. `controllers/message_router.js` picks the messages to react to: private chats, and
+   groups where the bot is mentioned. Channels, broadcasts and stickers are ignored.
+3. `controllers/command_controller.js` handles shortcuts such as `$price` (`$help` lists them).
+4. `controllers/message_controller.js` checks the daily limit, reads attachments and
+   quoted messages, and asks the AI.
+5. `services/ai/assistant.js` uses the primary model and falls back to the other provider
+   when it fails. The AI acts through the functions in `services/ai/tools.js`.
 
-## Project Architecture
+Settings are in `config/config.js`. Times and daily limits use Beijing time.
 
-The project follows a modular architecture:
+## Models
 
-### Core Components
+The configuration names a provider and tier (`openai/sol`, `anthropic/sonnet`), not a model.
+`services/ai/model_registry.js` checks weekly for a newer version of the tier. It switches
+when the version has been out for 14 days and passes `services/ai/acceptance.js`: context,
+setting a reminder, web search and reading a picture. If the current model is about to be
+shut down it does not wait. Prices are not checked, and a renamed tier has to be changed
+in `config/config.js`.
 
-- **app.js**: Main application entry point
-- **config/**: Configuration files
-- **database/**: Database models and migrations
-- **services/**: AI, crypto, reminder, and search services
-- **controllers/**: Command and message processing
-- **utils/**: Helper utilities
-
-### Data Flow
-
-1. Incoming messages are processed in `message_controller.js`
-2. Commands are identified and routed in `command_controller.js`
-3. AI responses are generated via the appropriate engine in `ai_service.js`
-4. Reminders are scheduled and managed in `reminder_service.js`
-5. Cryptocurrency updates are handled by `price_service.js`
-
-### Database Structure
-
-The application uses SQLite3 with three main tables:
-- **messages**: Stores all chat messages
-- **user_preferences**: Stores user AI engine and model preferences
-- **reminders**: Stores scheduled reminders
-
-## Commands
-
-- `$help`: Display help information
-- `$list`: Show available AI engines
-- `$use [AI Engine]`: Switch AI engine
-- `$model [AI Model]`: Switch AI model
-- `$clear`: Clear conversation history
-- `$price`: Show cryptocurrency prices
-- `$reminder [text]`: Set a reminder
-- `$listrem`: List active reminders
-- `$rmrem [ID]`: Remove a specific reminder
-
-## Setup
-
-1. Install dependencies: `npm install`
-2. Set up environment variables:
-   ```
-   OPENAI_API_KEY=your_openai_key
-   ANTHROPIC_API_KEY=your_anthropic_key
-   GEMINI_API_KEY=your_gemini_key
-   DEEPSEEK_API_KEY=your_deepseek_key
-   GOOGLE_API_KEY=your_google_search_key
-   GOOGLE_SEARCH_ENGINE_ID=your_search_engine_id
-   ```
-3. Start the application: `npm start`
+```
+npm run models                             # current models
+npm run models -- check                    # look for newer ones now
+npm run models -- rollback openai/sol      # previous model; never use the current one again
+```
 
 ## Development
 
-On NixOS, enter the environment with `nix-shell` and run `npm ci`.
-
-### Simulator
-
-`npm run sim` talks to the bot from the terminal without connecting to WhatsApp.
-Messages go through the same routing, commands, AI services and reminders as in
-production. It uses its own database, `database/sim.sqlite`. AI and price
-requests are real API calls.
+On NixOS, enter the environment with `nix-shell` and run `npm ci`. Put the keys in `.env`:
 
 ```
-npm run sim                              # interactive, :help lists simulator commands
-npm run sim -- '$price BTC'              # send one message and exit
-npm run sim -- --group '@bot hello'      # send it in a simulated group
-npm run sim -- --verbose                 # also print debug logs
+OPENAI_API_KEY=...
+ANTHROPIC_API_KEY=...
+NODE_ENV=development
 ```
 
-### Deployment
+`npm test` runs the tests, without network access.
 
-`scripts/deploy.sh` deploys the pushed `main` branch to production: it backs up
-the database, updates the code, restarts the service and waits until WhatsApp is
-connected. If that fails it rolls back to the previous version.
+`npm run sim` talks to the bot from the terminal without connecting to WhatsApp. It uses the
+same code as production from the router on, with its own database, `database/sim.sqlite`.
+AI and price requests are real API calls.
+
+```
+npm run sim                                # interactive, :help lists simulator commands
+npm run sim -- '$price BTC'                # send one message and exit
+npm run sim -- --file photo.jpg 'What is this?'
+npm run sim -- --group '@bot hello'
+npm run sim -- --verbose
+```
 
 ### Optional environment variables
 
+- `DAILY_LIMIT_PER_USER`, `DAILY_LIMIT_TOTAL`: AI replies per day (default 30 and 300)
 - `CHROMIUM_PATH`: browser for whatsapp-web.js (default `/usr/bin/chromium-browser`)
 - `DATABASE_PATH`: SQLite file (default `./database/whatsapp_bot.sqlite`)
+- `BACKUP_DIR`: daily database backups, 14 are kept (default `./backups`)
 - `CRYPTO_PUSH_ENABLED`: `true`/`false`, scheduled price pushes to groups (default: only when `NODE_ENV=production`)
-- `LOG_CONSOLE`: `false` stops console logging outside production
+- `LOG_LEVEL`, and `LOG_CONSOLE=false` to stop console logging outside production
 
-### Extending
+## Deployment
 
-The project framework is designed for extensibility:
-- Add new AI engines by creating a new service in `services/ai/`
-- Add new commands by extending the command controller
-- Add new features by creating new service modules
+`scripts/deploy.sh` runs the tests and deploys the pushed `main` branch to production: it
+backs up the database, updates the code, restarts the service and waits until WhatsApp is
+connected. If that fails it rolls back to the previous version.
 
 ## License
 

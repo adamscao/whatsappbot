@@ -7,9 +7,11 @@ require('dotenv').config();
 const { Client, LocalAuth } = require('whatsapp-web.js');
 const qrcode = require('qrcode-terminal');
 const db = require('./database/db');
+const { backupDatabase } = require('./database/backup');
 const messageRouter = require('./controllers/message_router');
 const reminderService = require('./services/reminder/reminder_service');
 const priceService = require('./services/crypto/price_service');
+const modelRegistry = require('./services/ai/model_registry');
 const scheduler = require('./utils/scheduler');
 const logger = require('./utils/logger');
 const config = require('./config/config');
@@ -30,7 +32,6 @@ const client = new Client({
             '--disable-gpu',
             '--disable-features=IsolateOrigins,site-per-process',
             '--disable-blink-features=AutomationControlled',
-            '--disable-web-security',
             '--disable-features=VizDisplayCompositor',
             '--disable-software-rasterizer',
             '--disable-background-networking',
@@ -48,117 +49,92 @@ const client = new Client({
     }
 });
 
-// Flag to prevent duplicate initialization
 let isInitialized = false;
+let isShuttingDown = false;
 
-// QR code generation event handler
-function handleQRCode(qr) {
-    qrcode.generate(qr, { small: true });
-    logger.info('QR code generated. Scan with WhatsApp to authenticate.');
+// Exit and let systemd start a fresh process
+async function shutdown(code) {
+    if (isShuttingDown) return;
+    isShuttingDown = true;
+    logger.info('Shutting down');
+    setTimeout(() => process.exit(code), 10000).unref();
+    try {
+        scheduler.cancelAllJobs();
+        await client.destroy();
+        await db.closeDatabase();
+    } catch (error) {
+        logger.error(`Error during shutdown: ${error.message}`, error);
+    }
+    process.exit(code);
 }
 
-// Ready event handler
+// The connection can die without any event, so ask for its state regularly
+function startWatchdog() {
+    let failures = 0;
+    setInterval(async () => {
+        const timeout = new Promise(resolve => setTimeout(resolve, 30000, 'TIMEOUT'));
+        const state = await Promise.race([client.getState().catch(error => error.message), timeout]);
+        failures = state === 'CONNECTED' ? 0 : failures + 1;
+        if (failures > 0) logger.warn(`WhatsApp state: ${state} (${failures}/3)`);
+        if (failures >= 3) {
+            logger.error('WhatsApp connection lost, restarting');
+            shutdown(1);
+        }
+    }, 5 * 60 * 1000);
+}
+
 function handleReady() {
-    // Prevent duplicate initialization
-    if (isInitialized) {
-        logger.debug('Client already initialized, skipping duplicate ready event');
-        return;
-    }
+    // The event can fire more than once
+    if (isInitialized) return;
+    isInitialized = true;
 
     logger.info('WhatsApp client is ready');
+    logger.info(`Logged in as: ${client.info.wid.user}`);
 
-    // Test if client can receive messages
-    logger.debug('Message handler registered, waiting for messages...');
-
-    // Initialize scheduled tasks
     scheduler.initScheduler();
-
-    // Initialize reminder service
     reminderService.initReminderService(client);
-
-    // Initialize cryptocurrency price updates
     if (config.CRYPTO_SCHEDULER.enabled) {
         priceService.scheduleCryptoPriceUpdates(client, scheduler);
     } else {
         logger.info('Scheduled cryptocurrency price updates are disabled');
     }
-
-    // Log client info
-    logger.info(`Logged in as: ${client.info.wid.user}`);
-
-    // Mark as initialized
-    isInitialized = true;
+    scheduler.scheduleRecurringJob('maintenance', '30 4 * * *', runMaintenance);
+    setTimeout(runMaintenance, 60 * 1000);
+    startWatchdog();
 }
 
-// Message event handler
-function handleMessage(message) {
-    return messageRouter.routeMessage(client, message);
+async function runMaintenance() {
+    await backupDatabase();
+    await modelRegistry.checkForUpdates();
 }
 
-// Authentication failure handler
-function handleAuthFailure(error) {
-    logger.error('Authentication failed', { error });
-    logger.info('Please delete the .wwebjs_auth directory and restart the application');
-    process.exit(1);
-}
-
-// Disconnection handler
-function handleDisconnected(reason) {
-    logger.warn('WhatsApp client disconnected', { reason });
-    isInitialized = false;
-}
-
-// Loading screen handler
-function handleLoadingScreen(percent, message) {
-    logger.debug(`Loading: ${percent}% - ${message}`);
-}
-
-// Initialize application
-async function initializeApp() {
-    try {
-        // Initialize database
-        await db.initialize();
-        logger.info('Database initialized successfully');
-        
-        // Set up event handlers
-        client.on('qr', handleQRCode);
-        client.on('ready', handleReady);
-        client.on('message', handleMessage);
-        client.on('auth_failure', handleAuthFailure);
-        client.on('disconnected', handleDisconnected);
-        client.on('loading_screen', handleLoadingScreen);
-        
-        // Start WhatsApp client
-        logger.info('Starting WhatsApp client...');
-        await client.initialize();
-    } catch (error) {
-        logger.error(`Failed to initialize application: ${error.message}`, { 
-            error, 
-            stack: error.stack 
-        });
-        process.exit(1);
-    }
-}
-
-// Main execution
-function main() {
+async function main() {
     logger.info('Starting WhatsApp bot...');
-    initializeApp();
+    await db.initialize();
+
+    client.on('qr', qr => {
+        qrcode.generate(qr, { small: true });
+        logger.info('QR code generated. Scan with WhatsApp to authenticate.');
+    });
+    client.on('ready', handleReady);
+    client.on('message', message => messageRouter.routeMessage(client, message));
+    client.on('auth_failure', message => {
+        logger.error(`Authentication failed: ${message}. Delete .wwebjs_auth and restart to log in again`);
+        shutdown(1);
+    });
+    client.on('disconnected', reason => {
+        logger.error(`WhatsApp client disconnected: ${reason}`);
+        shutdown(1);
+    });
+    await client.initialize();
 }
 
-// Global error handlers to prevent crashes
-process.on('unhandledRejection', (reason, promise) => {
-    logger.error('Unhandled Rejection:', {
-        reason: reason ? reason.toString() : 'Unknown',
-        stack: reason && reason.stack ? reason.stack : 'No stack trace'
-    });
-});
+process.on('SIGTERM', () => shutdown(0));
+process.on('SIGINT', () => shutdown(0));
+process.on('unhandledRejection', reason => logger.error(`Unhandled rejection: ${reason?.message || reason}`, reason));
+process.on('uncaughtException', error => logger.error(`Uncaught exception: ${error.message}`, error));
 
-process.on('uncaughtException', (error) => {
-    logger.error('Uncaught Exception:', {
-        error: error.message,
-        stack: error.stack
-    });
+main().catch(error => {
+    logger.error(`Failed to start: ${error.message}`, error);
+    shutdown(1);
 });
-
-main();

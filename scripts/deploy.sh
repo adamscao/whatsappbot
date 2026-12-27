@@ -11,6 +11,8 @@ git fetch -q origin
 COMMIT="$(git rev-parse HEAD)"
 [[ "$COMMIT" == "$(git rev-parse origin/main)" ]] || { echo "main differs from origin/main, push or pull first." >&2; exit 1; }
 
+npm test --silent >/dev/null || { echo "Tests failed, run npm test." >&2; exit 1; }
+
 ssh "$HOST" bash -s -- "$COMMIT" <<'REMOTE'
 set -euo pipefail
 COMMIT="$1"
