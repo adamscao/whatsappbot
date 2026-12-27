@@ -7,13 +7,11 @@ require('dotenv').config();
 const { Client, LocalAuth } = require('whatsapp-web.js');
 const qrcode = require('qrcode-terminal');
 const db = require('./database/db');
-const messageController = require('./controllers/message_controller');
-const commandController = require('./controllers/command_controller');
+const messageRouter = require('./controllers/message_router');
 const reminderService = require('./services/reminder/reminder_service');
 const priceService = require('./services/crypto/price_service');
 const scheduler = require('./utils/scheduler');
 const logger = require('./utils/logger');
-const messageParser = require('./utils/message_parser');
 const config = require('./config/config');
 
 // Initialize WhatsApp client
@@ -21,7 +19,7 @@ const client = new Client({
     authStrategy: new LocalAuth(),
     puppeteer: {
         headless: true,
-        executablePath: '/usr/bin/chromium-browser',
+        executablePath: config.CHROMIUM_PATH,
         args: [
             '--no-sandbox',
             '--disable-setuid-sandbox',
@@ -79,7 +77,11 @@ function handleReady() {
     reminderService.initReminderService(client);
 
     // Initialize cryptocurrency price updates
-    priceService.scheduleCryptoPriceUpdates(client, scheduler);
+    if (config.CRYPTO_SCHEDULER.enabled) {
+        priceService.scheduleCryptoPriceUpdates(client, scheduler);
+    } else {
+        logger.info('Scheduled cryptocurrency price updates are disabled');
+    }
 
     // Log client info
     logger.info(`Logged in as: ${client.info.wid.user}`);
@@ -89,76 +91,8 @@ function handleReady() {
 }
 
 // Message event handler
-async function handleMessage(message) {
-    try {
-        logger.debug(`[MESSAGE EVENT FIRED] From: ${message.from}, IsStatus: ${message.isStatus}, Body: ${message.body ? message.body.substring(0, 50) : 'no body'}`);
-
-        // Skip status messages
-        if (message.isStatus) {
-            logger.debug('Skipping status message');
-            return;
-        }
-
-        // Skip messages from self
-        if (message.fromMe) {
-            logger.debug('Skipping message from self');
-            return;
-        }
-
-        logger.debug(`Received message from ${message.from}: ${message.body}`);
-        
-        // Determine if it's a group chat
-        const isGroup = messageParser.isGroupMessage(message);
-
-        // For group chats, check if bot is mentioned or group is whitelisted
-        if (isGroup) {
-            const isWhitelisted = config.GROUP_WHITELIST.enabled &&
-                                  config.GROUP_WHITELIST.groups.includes(message.from);
-            const isMentioned = messageParser.isBotMentioned(
-                message,
-                client.info.wid._serialized,
-                config.BOT_IDS.ids
-            );
-
-            // Skip if not mentioned and not in whitelist
-            if (!isMentioned && !isWhitelisted) {
-                logger.debug('Message in group but bot not mentioned and not whitelisted, ignoring');
-                return;
-            }
-
-            if (isMentioned) {
-                logger.debug('Bot mentioned in group chat, processing message');
-            } else if (isWhitelisted) {
-                logger.debug('Message in whitelisted group, processing message');
-            }
-        }
-        
-        // Remove bot mention regardless of whether it's a group or private chat
-        const processedBody = messageParser.removeBotMention(
-            message.body,
-            client.info.wid.user,
-            config.BOT_IDS.ids
-        );
-        
-        // Create a processed message object with the modified body
-        const processedMessage = {...message, body: processedBody};
-        
-        logger.debug(`Processed message: ${processedBody}`);
-        
-        // Check if processed message is a command
-        if (processedBody.startsWith(config.COMMANDS.prefix) || 
-            processedBody.startsWith('!') || 
-            processedBody.startsWith('/')) {
-            logger.debug(`Detected command: ${processedBody}`);
-            await commandController.handleCommand(client, processedMessage);
-            return;
-        }
-        
-        // Not a command, handle as regular message
-        await messageController.handleMessage(client, processedMessage);
-    } catch (error) {
-        logger.error(`Error handling message: ${error.message}`, { error });
-    }
+function handleMessage(message) {
+    return messageRouter.routeMessage(client, message);
 }
 
 // Authentication failure handler

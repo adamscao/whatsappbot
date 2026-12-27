@@ -6,6 +6,7 @@
 	"scripts": {
 		"start": "node app.js",
 		"dev": "nodemon app.js",
+		"sim": "node scripts/simulate.js",
 		"test": "echo \"Error: no test specified\" && exit 1",
 		"fetch-models": "node scripts/fetch-models.js"
 	},

@@ -67,6 +67,31 @@ The application uses SQLite3 with three main tables:
 
 ## Development
 
+On NixOS, enter the environment with `nix-shell` and run `npm ci`.
+
+### Simulator
+
+`npm run sim` talks to the bot from the terminal without connecting to WhatsApp.
+Messages go through the same routing, commands, AI services and reminders as in
+production. It uses its own database, `database/sim.sqlite`. AI and price
+requests are real API calls.
+
+```
+npm run sim                              # interactive, :help lists simulator commands
+npm run sim -- '$price BTC'              # send one message and exit
+npm run sim -- --group '@bot hello'      # send it in a simulated group
+npm run sim -- --verbose                 # also print debug logs
+```
+
+### Optional environment variables
+
+- `CHROMIUM_PATH`: browser for whatsapp-web.js (default `/usr/bin/chromium-browser`)
+- `DATABASE_PATH`: SQLite file (default `./database/whatsapp_bot.sqlite`)
+- `CRYPTO_PUSH_ENABLED`: `true`/`false`, scheduled price pushes to groups (default: only when `NODE_ENV=production`)
+- `LOG_CONSOLE`: `false` stops console logging outside production
+
+### Extending
+
 The project framework is designed for extensibility:
 - Add new AI engines by creating a new service in `services/ai/`
 - Add new commands by extending the command controller

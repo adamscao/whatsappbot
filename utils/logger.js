@@ -36,8 +36,8 @@ const logger = winston.createLogger({
     ]
 });
 
-// If we're not in production, also log to the console
-if (process.env.NODE_ENV !== 'production') {
+// If we're not in production, also log to the console (LOG_CONSOLE=false turns it off)
+if (process.env.NODE_ENV !== 'production' && process.env.LOG_CONSOLE !== 'false') {
     logger.add(new winston.transports.Console({
         format: winston.format.combine(
             winston.format.colorize(),

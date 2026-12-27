@@ -3,9 +3,12 @@
 
 // Database configuration
 const DATABASE = {
-    path: './database/whatsapp_bot.sqlite',
+    path: process.env.DATABASE_PATH || './database/whatsapp_bot.sqlite',
     migrations: './database/migrations'
 };
+
+// Browser used by whatsapp-web.js
+const CHROMIUM_PATH = process.env.CHROMIUM_PATH || '/usr/bin/chromium-browser';
 
 // Command prefixes
 const COMMANDS = {
@@ -78,6 +81,11 @@ const AI_SEARCH = {
 
 // Cryptocurrency scheduler configuration
 const CRYPTO_SCHEDULER = {
+    // Automatic pushes go to real groups, so they are off outside production
+    // unless CRYPTO_PUSH_ENABLED=true
+    enabled: process.env.CRYPTO_PUSH_ENABLED
+        ? process.env.CRYPTO_PUSH_ENABLED === 'true'
+        : process.env.NODE_ENV === 'production',
     intervalHours: 4,
     // Array of group IDs to send automatic updates to
     targetGroups: ['120363392098042428@g.us'],
@@ -142,6 +150,7 @@ const LOGGING = {
 };
 
 module.exports = {
+    CHROMIUM_PATH,
     DATABASE,
     COMMANDS,
     DEFAULTS,
