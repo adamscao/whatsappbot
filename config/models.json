@@ -1,7 +1,7 @@
 {
   "openai": {
     "envKey": "OPENAI_API_KEY",
-    "defaultModel": "gpt-5",
+    "defaultModel": "gpt-5.4-mini",
     "models": [
       {
         "id": "gpt-audio-2025-08-28",
@@ -54,8 +54,8 @@
       {
         "id": "gpt-5-chat-latest",
         "name": "Gpt 5 Chat Latest",
-        "description": "openai chat model",
-        "enabled": true
+        "description": "DEPRECATED by OpenAI 2026-07-24",
+        "enabled": false
       },
       {
         "id": "gpt-5-codex",
@@ -205,6 +205,18 @@
         "id": "gpt-5.4-2026-03-05",
         "name": "Gpt 5.4 2026 03 05",
         "description": "openai chat model",
+        "enabled": false
+      },
+      {
+        "id": "gpt-5.4-mini",
+        "name": "Gpt 5.4 Mini",
+        "description": "Compact and cost-effective model (default)",
+        "enabled": true
+      },
+      {
+        "id": "gpt-5.4-mini-2026-03-17",
+        "name": "Gpt 5.4 Mini 2026 03 17",
+        "description": "Compact and cost-effective model",
         "enabled": false
       },
       {

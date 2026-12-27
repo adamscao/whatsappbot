@@ -208,6 +208,30 @@
         "enabled": false
       },
       {
+        "id": "gpt-5.4-mini",
+        "name": "Gpt 5.4 Mini",
+        "description": "Compact and cost-effective model",
+        "enabled": false
+      },
+      {
+        "id": "gpt-5.4-mini-2026-03-17",
+        "name": "Gpt 5.4 Mini 2026 03 17",
+        "description": "Compact and cost-effective model",
+        "enabled": false
+      },
+      {
+        "id": "gpt-5.4-nano",
+        "name": "Gpt 5.4 Nano",
+        "description": "Lightweight and efficient model",
+        "enabled": false
+      },
+      {
+        "id": "gpt-5.4-nano-2026-03-17",
+        "name": "Gpt 5.4 Nano 2026 03 17",
+        "description": "Lightweight and efficient model",
+        "enabled": false
+      },
+      {
         "id": "gpt-5.4-pro",
         "name": "Gpt 5.4 Pro",
         "description": "Professional-grade model",
@@ -220,27 +244,57 @@
         "enabled": false
       },
       {
+        "id": "gpt-5.5",
+        "name": "Gpt 5.5",
+        "description": "openai chat model",
+        "enabled": false
+      },
+      {
+        "id": "gpt-5.5-2026-04-23",
+        "name": "Gpt 5.5 2026 04 23",
+        "description": "openai chat model",
+        "enabled": false
+      },
+      {
+        "id": "gpt-5.5-pro",
+        "name": "Gpt 5.5 Pro",
+        "description": "Professional-grade model",
+        "enabled": false
+      },
+      {
+        "id": "gpt-5.5-pro-2026-04-23",
+        "name": "Gpt 5.5 Pro 2026 04 23",
+        "description": "Professional-grade model",
+        "enabled": false
+      },
+      {
+        "id": "gpt-5.6-luna",
+        "name": "Gpt 5.6 Luna",
+        "description": "openai chat model",
+        "enabled": false
+      },
+      {
+        "id": "gpt-5.6-sol",
+        "name": "Gpt 5.6 Sol",
+        "description": "openai chat model",
+        "enabled": false
+      },
+      {
+        "id": "gpt-5.6-terra",
+        "name": "Gpt 5.6 Terra",
+        "description": "openai chat model",
+        "enabled": false
+      },
+      {
         "id": "gpt-4",
         "name": "Gpt 4",
         "description": "openai chat model",
         "enabled": false
       },
       {
-        "id": "gpt-4-0125-preview",
-        "name": "Gpt 4 0125 Preview",
-        "description": "Experimental model",
-        "enabled": false
-      },
-      {
         "id": "gpt-4-0613",
         "name": "Gpt 4 0613",
         "description": "openai chat model",
-        "enabled": false
-      },
-      {
-        "id": "gpt-4-1106-preview",
-        "name": "Gpt 4 1106 Preview",
-        "description": "Experimental model",
         "enabled": false
       },
       {
@@ -253,12 +307,6 @@
         "id": "gpt-4-turbo-2024-04-09",
         "name": "Gpt 4 Turbo 2024 04 09",
         "description": "openai chat model",
-        "enabled": false
-      },
-      {
-        "id": "gpt-4-turbo-preview",
-        "name": "Gpt 4 Turbo Preview",
-        "description": "Experimental model",
         "enabled": false
       },
       {
@@ -322,24 +370,6 @@
         "enabled": false
       },
       {
-        "id": "gpt-4o-audio-preview",
-        "name": "Gpt 4o Audio Preview",
-        "description": "Experimental model",
-        "enabled": false
-      },
-      {
-        "id": "gpt-4o-audio-preview-2024-12-17",
-        "name": "Gpt 4o Audio Preview 2024 12 17",
-        "description": "Experimental model",
-        "enabled": false
-      },
-      {
-        "id": "gpt-4o-audio-preview-2025-06-03",
-        "name": "Gpt 4o Audio Preview 2025 06 03",
-        "description": "Experimental model",
-        "enabled": false
-      },
-      {
         "id": "gpt-4o-mini",
         "name": "Gpt 4o Mini",
         "description": "Compact and cost-effective model",
@@ -348,30 +378,6 @@
       {
         "id": "gpt-4o-mini-2024-07-18",
         "name": "Gpt 4o Mini 2024 07 18",
-        "description": "Compact and cost-effective model",
-        "enabled": false
-      },
-      {
-        "id": "gpt-4o-mini-audio-preview",
-        "name": "Gpt 4o Mini Audio Preview",
-        "description": "Compact and cost-effective model",
-        "enabled": false
-      },
-      {
-        "id": "gpt-4o-mini-audio-preview-2024-12-17",
-        "name": "Gpt 4o Mini Audio Preview 2024 12 17",
-        "description": "Compact and cost-effective model",
-        "enabled": false
-      },
-      {
-        "id": "gpt-4o-mini-realtime-preview",
-        "name": "Gpt 4o Mini Realtime Preview",
-        "description": "Compact and cost-effective model",
-        "enabled": false
-      },
-      {
-        "id": "gpt-4o-mini-realtime-preview-2024-12-17",
-        "name": "Gpt 4o Mini Realtime Preview 2024 12 17",
         "description": "Compact and cost-effective model",
         "enabled": false
       },
@@ -421,24 +427,6 @@
         "id": "gpt-4o-mini-tts-2025-12-15",
         "name": "Gpt 4o Mini Tts 2025 12 15",
         "description": "Compact and cost-effective model",
-        "enabled": false
-      },
-      {
-        "id": "gpt-4o-realtime-preview",
-        "name": "Gpt 4o Realtime Preview",
-        "description": "Experimental model",
-        "enabled": false
-      },
-      {
-        "id": "gpt-4o-realtime-preview-2024-12-17",
-        "name": "Gpt 4o Realtime Preview 2024 12 17",
-        "description": "Experimental model",
-        "enabled": false
-      },
-      {
-        "id": "gpt-4o-realtime-preview-2025-06-03",
-        "name": "Gpt 4o Realtime Preview 2025 06 03",
-        "description": "Experimental model",
         "enabled": false
       },
       {
@@ -544,6 +532,36 @@
         "enabled": false
       },
       {
+        "id": "gpt-image-2",
+        "name": "Gpt Image 2",
+        "description": "openai chat model",
+        "enabled": false
+      },
+      {
+        "id": "gpt-image-2-2026-04-21",
+        "name": "Gpt Image 2 2026 04 21",
+        "description": "openai chat model",
+        "enabled": false
+      },
+      {
+        "id": "gpt-realtime-2",
+        "name": "Gpt Realtime 2",
+        "description": "openai chat model",
+        "enabled": false
+      },
+      {
+        "id": "gpt-realtime-2.1",
+        "name": "Gpt Realtime 2.1",
+        "description": "openai chat model",
+        "enabled": false
+      },
+      {
+        "id": "gpt-realtime-2.1-mini",
+        "name": "Gpt Realtime 2.1 Mini",
+        "description": "Compact and cost-effective model",
+        "enabled": false
+      },
+      {
         "id": "gpt-audio-1.5",
         "name": "Gpt Audio 1.5",
         "description": "openai chat model",
@@ -619,6 +637,18 @@
         "id": "gpt-realtime-mini",
         "name": "Gpt Realtime Mini",
         "description": "Compact and cost-effective model",
+        "enabled": false
+      },
+      {
+        "id": "gpt-realtime-translate",
+        "name": "Gpt Realtime Translate",
+        "description": "openai chat model",
+        "enabled": false
+      },
+      {
+        "id": "gpt-realtime-whisper",
+        "name": "Gpt Realtime Whisper",
+        "description": "openai chat model",
         "enabled": false
       }
     ]
@@ -706,15 +736,15 @@
     "defaultModel": "deepseek-chat",
     "models": [
       {
-        "id": "deepseek-chat",
-        "name": "Deepseek Chat",
-        "description": "deepseek chat model",
+        "id": "deepseek-v4-flash",
+        "name": "Deepseek V4 Flash",
+        "description": "Fast and efficient model",
         "enabled": false
       },
       {
-        "id": "deepseek-reasoner",
-        "name": "Deepseek Reasoner",
-        "description": "Specialized reasoning model",
+        "id": "deepseek-v4-pro",
+        "name": "Deepseek V4 Pro",
+        "description": "Professional-grade model",
         "enabled": false
       }
     ]

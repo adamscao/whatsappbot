@@ -1,5 +1,13 @@
 // services/crypto/price_service.js
 // Cryptocurrency price service for fetching and formatting crypto prices
+//
+// NOTE: CoinGecko's public /simple/price endpoint started returning 403 for
+// this server's egress IP (their /coins/list endpoint still works fine, so
+// it's specifically the price endpoint being blocked for datacenter IPs).
+// Prices are now sourced from Binance's public market data API instead,
+// which has no key requirement and is reachable from this host. The USD/CNY
+// forex rate (Binance has no direct crypto/CNY pairs) comes from the
+// Frankfurter API, a free, keyless forex rate service.
 
 const axios = require('axios');
 const logger = require('../../utils/logger');
@@ -7,93 +15,114 @@ const logger = require('../../utils/logger');
 const config = require('../../config/config');
 const schedule = require('node-schedule');
 
-// Store mapping of symbols to CoinGecko IDs
+const BINANCE_ALL_PRICES_URL = 'https://api.binance.com/api/v3/ticker/price';
+const FX_RATE_URL = 'https://api.frankfurter.dev/v1/latest?base=USD&symbols=CNY';
+const FX_RATE_CACHE_MS = 60 * 60 * 1000; // 1 hour
+const FALLBACK_USD_CNY_RATE = 7.1; // used only if the forex API is unreachable
+
+// Store mapping of symbols (e.g. BTC) to Binance trading pair symbols (e.g. BTCUSDT)
 let symbolToIdMap = {};
 let idToSymbolMap = {};
 
-// Fetch all coins list from CoinGecko to build a symbol to ID mapping
+// Cached USD->CNY forex rate, refreshed periodically
+let cachedUsdCnyRate = null;
+let cachedUsdCnyRateFetchedAt = 0;
+
+// Fetch all USDT trading pairs from Binance to build a symbol to pair mapping
 async function initCoinMappings() {
     try {
         logger.debug('Initializing cryptocurrency symbol mappings');
-        
-        // CoinGecko API endpoint for coin list
-        const url = 'https://api.coingecko.com/api/v3/coins/list';
-        
-        const response = await axios.get(url, {
+
+        const response = await axios.get(BINANCE_ALL_PRICES_URL, {
             timeout: 15000 // 15 seconds timeout
         });
-        
+
         if (!response.data || !Array.isArray(response.data)) {
-            throw new Error('Invalid response format from CoinGecko API');
+            throw new Error('Invalid response format from Binance API');
         }
-        
+
         // Reset the mappings
         symbolToIdMap = {};
         idToSymbolMap = {};
-        
-        // Build mappings
-        for (const coin of response.data) {
-            if (coin.symbol && coin.id) {
-                const upperSymbol = coin.symbol.toUpperCase();
-                
-                // For symbols with multiple coins, prefer the more "canonical" ones
-                // For example, prefer "bitcoin" over "bitcoin-cash" for BTC
-                if (!symbolToIdMap[upperSymbol] || isPriorityCoin(coin.id)) {
-                    symbolToIdMap[upperSymbol] = coin.id;
-                }
-                
-                // Also store reverse mapping
-                idToSymbolMap[coin.id] = upperSymbol;
+
+        // Build mappings from every USDT trading pair (e.g. "BTCUSDT" -> base asset "BTC")
+        for (const pair of response.data) {
+            if (pair.symbol && pair.symbol.endsWith('USDT')) {
+                const baseAsset = pair.symbol.slice(0, -('USDT'.length));
+                if (!baseAsset) continue;
+
+                symbolToIdMap[baseAsset] = pair.symbol;
+                idToSymbolMap[pair.symbol] = baseAsset;
             }
         }
-        
+
         logger.info(`Initialized mappings for ${Object.keys(symbolToIdMap).length} cryptocurrencies`);
-        
+
         // Validate that all configured currencies can be mapped
         const configuredSymbols = config.CRYPTO_SCHEDULER.currencies;
         const unmappableSymbols = configuredSymbols.filter(sym => !symbolToIdMap[sym]);
-        
+
         if (unmappableSymbols.length > 0) {
-            logger.warn(`Could not map the following symbols to CoinGecko IDs: ${unmappableSymbols.join(', ')}`);
+            logger.warn(`Could not map the following symbols to Binance trading pairs: ${unmappableSymbols.join(', ')}`);
         }
-        
+
         return true;
     } catch (error) {
         logger.error(`Error initializing coin mappings: ${error.message}`, { error });
-        
+
         // Set fallback mappings for common cryptocurrencies
         symbolToIdMap = {
-            'BTC': 'bitcoin',
-            'ETH': 'ethereum',
-            'LTC': 'litecoin',
-            'BCH': 'bitcoin-cash'
+            'BTC': 'BTCUSDT',
+            'ETH': 'ETHUSDT',
+            'LTC': 'LTCUSDT',
+            'BCH': 'BCHUSDT'
         };
-        
+
         idToSymbolMap = {
-            'bitcoin': 'BTC',
-            'ethereum': 'ETH',
-            'litecoin': 'LTC',
-            'bitcoin-cash': 'BCH'
+            'BTCUSDT': 'BTC',
+            'ETHUSDT': 'ETH',
+            'LTCUSDT': 'LTC',
+            'BCHUSDT': 'BCH'
         };
-        
+
         logger.warn('Using fallback cryptocurrency mappings');
         return false;
     }
 }
 
-// Helper to prioritize certain coin IDs when there are multiple options for a symbol
-function isPriorityCoin(id) {
-    const priorities = [
-        'bitcoin', 'ethereum', 'litecoin', 'bitcoin-cash', 
-        'binancecoin', 'ripple', 'cardano', 'polkadot'
-    ];
-    return priorities.includes(id);
-}
-
-// Get CoinGecko ID for a symbol
+// Get Binance trading pair symbol for a currency symbol
 function getCoinId(symbol) {
     const upperSymbol = symbol.toUpperCase();
-    return symbolToIdMap[upperSymbol] || symbol.toLowerCase();
+    return symbolToIdMap[upperSymbol] || `${upperSymbol}USDT`;
+}
+
+// Fetch (and cache) the current USD->CNY forex rate
+async function getUsdCnyRate() {
+    const now = Date.now();
+
+    if (cachedUsdCnyRate && (now - cachedUsdCnyRateFetchedAt) < FX_RATE_CACHE_MS) {
+        return cachedUsdCnyRate;
+    }
+
+    try {
+        const response = await axios.get(FX_RATE_URL, {
+            timeout: 10000
+        });
+
+        const rate = response.data && response.data.rates && response.data.rates.CNY;
+
+        if (!rate) {
+            throw new Error('Invalid response format from forex rate API');
+        }
+
+        cachedUsdCnyRate = rate;
+        cachedUsdCnyRateFetchedAt = now;
+        return rate;
+    } catch (error) {
+        logger.error(`Error fetching USD/CNY forex rate: ${error.message}`, { error });
+        // Fall back to the last known good rate, or a static approximation
+        return cachedUsdCnyRate || FALLBACK_USD_CNY_RATE;
+    }
 }
 
 // Fetch cryptocurrency prices from API
@@ -103,52 +132,68 @@ async function getCryptoPrices(symbol = 'all') {
         if (Object.keys(symbolToIdMap).length === 0) {
             await initCoinMappings();
         }
-        
+
         // Determine which currencies to fetch
-        let currenciesToFetch = [];
-        
+        let requestedSymbols = [];
+
         if (symbol.toLowerCase() === 'all') {
-            // Use the config settings and map to proper IDs
-            currenciesToFetch = config.CRYPTO_SCHEDULER.currencies.map(sym => getCoinId(sym));
+            requestedSymbols = config.CRYPTO_SCHEDULER.currencies;
         } else {
-            // Single currency - map to CoinGecko ID
-            currenciesToFetch = [getCoinId(symbol)];
+            requestedSymbols = [symbol.toUpperCase()];
         }
-        
-        // Join currencies with comma for API
-        const currencyParam = currenciesToFetch.join(',');
-        
-        // Currency conversion units
-        const vsCurrencies = 'usd,cny';
-        
-        // Build API URL
-        const url = `${config.CRYPTO_SCHEDULER.apiEndpoint}?ids=${currencyParam}&vs_currencies=${vsCurrencies}&include_24hr_change=true`;
-        
+
+        // Map to Binance trading pair symbols, dropping any pair Binance doesn't
+        // actually list (a single unknown symbol would fail the whole batch request)
+        const pairsToFetch = requestedSymbols
+            .map(sym => getCoinId(sym))
+            .filter(pair => idToSymbolMap[pair]);
+
+        const unmappedSymbols = requestedSymbols.filter(sym => !idToSymbolMap[getCoinId(sym)]);
+        if (unmappedSymbols.length > 0) {
+            logger.warn(`Skipping symbols with no Binance USDT pair: ${unmappedSymbols.join(', ')}`);
+        }
+
+        if (pairsToFetch.length === 0) {
+            return `No price data available for ${requestedSymbols.join(',')}`;
+        }
+
+        // Build API URL - Binance expects a JSON array for the `symbols` param
+        const url = `${config.CRYPTO_SCHEDULER.apiEndpoint}?symbols=${encodeURIComponent(JSON.stringify(pairsToFetch))}`;
+
         logger.debug(`Fetching cryptocurrency prices from: ${url}`);
-        
-        const response = await axios.get(url, {
-            timeout: 10000 // 10 seconds timeout
-        });
-        
-        if (!response.data || Object.keys(response.data).length === 0) {
-            return `No price data available for ${currencyParam}`;
+
+        const [response, usdCnyRate] = await Promise.all([
+            axios.get(url, { timeout: 10000 }),
+            getUsdCnyRate()
+        ]);
+
+        const tickers = Array.isArray(response.data) ? response.data : [response.data];
+
+        if (!tickers || tickers.length === 0) {
+            return `No price data available for ${pairsToFetch.join(',')}`;
         }
-        
+
         // Format the response
         const formattedData = {};
-        
-        for (const [coinId, priceData] of Object.entries(response.data)) {
-            // Convert back to symbol (like BTC) if available, or use the ID
-            const coinSymbol = idToSymbolMap[coinId] || coinId.toUpperCase();
-            
+
+        for (const ticker of tickers) {
+            // Convert back to symbol (like BTC) if available, or use the pair
+            const coinSymbol = idToSymbolMap[ticker.symbol] || ticker.symbol.toUpperCase();
+
+            const usdPrice = parseFloat(ticker.lastPrice) || 0;
+            const usdChange = parseFloat(ticker.priceChangePercent) || 0;
+
             formattedData[coinSymbol] = {
-                usd: priceData.usd || 0,
-                cny: priceData.cny || 0,
-                usd_24h_change: priceData.usd_24h_change || 0,
-                cny_24h_change: priceData.cny_24h_change || 0
+                usd: usdPrice,
+                cny: usdPrice * usdCnyRate,
+                usd_24h_change: usdChange,
+                // Binance has no crypto/CNY pairs; approximate the CNY change
+                // with the USD change since forex movement is negligible next
+                // to crypto volatility over a 24h window
+                cny_24h_change: usdChange
             };
         }
-        
+
         logger.debug(`Fetched prices for ${Object.keys(formattedData).length} cryptocurrencies`);
         return formattedData;
     } catch (error) {

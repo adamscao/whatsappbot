@@ -153,7 +153,7 @@ async function sendMessage(message, messageHistory, model = config.AI_MODELS.ope
         } else {
             // For GPT-4 and earlier models
             requestParams.temperature = 0.7;
-            requestParams.max_tokens = 1000;
+            requestParams.max_tokens = 2000;
             requestParams.top_p = 1;
             requestParams.frequency_penalty = 0;
             requestParams.presence_penalty = 0;
@@ -234,7 +234,7 @@ async function preprocessReminder(reminderText) {
         const response = await getOpenAIClient().chat.completions.create({
             model: config.AI_MODELS.openai.lightModel,
             messages: messages,
-            max_completion_tokens: 1000,
+            max_completion_tokens: 2000,
             response_format: { type: "json_object" }
         });
         

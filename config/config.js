@@ -25,7 +25,7 @@ const COMMANDS = {
 // Default settings
 const DEFAULTS = {
     engine: 'openai',
-    model: 'gpt-5-mini',
+    model: 'gpt-5.4-mini',
     systemPrompt: 'Reply in a concise, direct way. Default to 2-4 sentences. Give the answer first. Do not add background, caveats, or extra explanations unless asked.'
 };
 
@@ -33,11 +33,11 @@ const DEFAULTS = {
 const AI_MODELS = {
     openai: {
         // Default model for main conversations
-        defaultModel: 'gpt-5-mini',
+        defaultModel: 'gpt-5.4-mini',
         // Lightweight model for auxiliary tasks (translation, reminder processing)
         lightModel: 'gpt-5-nano',
         // Fallback models when primary model fails
-        fallbackModels: ['gpt-5-mini', 'gpt-5-nano', 'gpt-5']
+        fallbackModels: ['gpt-5.4-mini', 'gpt-5-mini', 'gpt-5-nano']
     },
     anthropic: {
         defaultModel: 'claude-sonnet-4-20250514',
@@ -83,8 +83,9 @@ const CRYPTO_SCHEDULER = {
     targetGroups: ['120363392098042428@g.us'],
     // List of cryptocurrencies to track
     currencies: ['BTC', 'ETH', 'LTC', 'BCH'],
-    // API endpoint for fetching prices
-    apiEndpoint: 'https://api.coingecko.com/api/v3/simple/price'
+    // API endpoint for fetching prices (CoinGecko's price endpoint 403s from
+    // this server's IP, so we use Binance's public market data API instead)
+    apiEndpoint: 'https://api.binance.com/api/v3/ticker/24hr'
 };
 
 // Group whitelist configuration - groups where bot responds without @mention

@@ -142,3 +142,13 @@ dist
 # sqlite database
 database/whatsapp_bot.sqlite
 
+
+# Local WhatsApp sessions, databases and backups
+.wwebjs_auth*
+.wwebjs_cache*
+*.sqlite
+*.sqlite-*
+*.db
+*.bak
+backups/
+.claude/settings.local.json
