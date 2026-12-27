@@ -152,3 +152,4 @@ database/whatsapp_bot.sqlite
 *.bak
 backups/
 .claude/settings.local.json
+CLAUDE.local.md
